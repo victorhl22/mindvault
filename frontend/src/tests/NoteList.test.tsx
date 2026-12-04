@@ -25,6 +25,6 @@ describe('NoteList', () => {
   test('si no hi ha notes mostra el missatge buit', () => {
     render(<NoteList notes={[]} />);
     expect(screen.queryAllByRole('article')).toHaveLength(0);
-    expect(screen.getByText('Encara no tens cap nota')).toBeInTheDocument();
+    expect(screen.getByText('Encara no tens cap nota.')).toBeInTheDocument();
   });
 });
