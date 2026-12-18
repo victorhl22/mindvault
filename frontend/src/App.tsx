@@ -1,11 +1,14 @@
 // frontend/src/App.tsx
-import type { Note } from './types';
+import { useState } from 'react';
+import type { Note, Task } from './types';
 import Header from './components/Header';
 import NoteList from './components/NoteList';
 import NoteStats from './components/NoteStats';
-import TaskCard from './components/TaskCard';
+import TagFilter from './components/TagFilter';
+import TaskToggle from './components/TaskToggle';
+import { filterByTag, uniqueTags } from './utils/filter';
 
-const sampleNotes: Note[] = [
+const initialNotes: Note[] = [
   {
     id: 1,
     title: 'Aprendre React',
@@ -26,14 +29,49 @@ const sampleNotes: Note[] = [
   },
 ];
 
+const sampleTasks: Task[] = [
+  { id: 1, title: 'Repassar JSX', done: false },
+  { id: 2, title: 'Instal·lar Vite', done: true },
+];
+
 function App() {
+  const [notes, setNotes] = useState<Note[]>(initialNotes);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  function addNote() {
+    const newId =
+      notes.length === 0 ? 1 : Math.max(...notes.map((note) => note.id)) + 1;
+    const newNote: Note = {
+      id: newId,
+      title: 'Nota ' + newId,
+      content: 'Contingut de prova',
+      tag: 'general',
+    };
+    setNotes([...notes, newNote]);
+  }
+
+  function deleteNote(id: number) {
+    setNotes(notes.filter((note) => note.id !== id));
+  }
+
   return (
     <>
       <Header />
       <main>
-        <NoteList notes={sampleNotes} />
-        <NoteStats notes={sampleNotes} />
-        <TaskCard task={{ id: 1, title: 'Repassar JSX', done: false }} />
+        <button type="button" onClick={addNote}>
+          Afegir nota
+        </button>
+        <TagFilter
+          tags={uniqueTags(notes)}
+          value={selectedTag}
+          onChange={setSelectedTag}
+        />
+        <NoteList
+          notes={filterByTag(notes, selectedTag)}
+          onDelete={deleteNote}
+        />
+        <NoteStats notes={notes} />
+        <TaskToggle tasks={sampleTasks} />
       </main>
     </>
   );
